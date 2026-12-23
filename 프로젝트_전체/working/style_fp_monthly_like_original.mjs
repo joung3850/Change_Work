@@ -1,0 +1,25 @@
+import fs from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import {pathToFileURL} from 'node:url';
+const req=createRequire('C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1123-915-0_26.1123.915.0_x64__3k8sg7r9htsxt/dependencies/node/package.json');
+const {FileBlob,SpreadsheetFile}=await import(pathToFileURL(req.resolve('@oai/artifact-tool')).href);
+const wb=await SpreadsheetFile.importXlsx(await FileBlob.load('output/2027_밀본코리아_FP연수_월별개요_포함.xlsx'));
+const s=wb.worksheets.getItem('월별개요');
+for(const [c,w] of [['A',9],['B',50.5],['C',44.5],['D',37.625],['E',39.125]]) s.getRange(`${c}:${c}`).format.columnWidth=w;
+s.getRange('A1:E17').format.font={name:'맑은 고딕',size:10.5,color:'#000000'};
+s.getRange('A1:E1').format.font={name:'맑은 고딕',size:18,bold:true,color:'#000000'};
+s.getRange('A1:E1').format.horizontalAlignment='center';s.getRange('A1:E1').format.verticalAlignment='center';
+for(const r of [2,4,7])s.getRange(`A${r}:E${r}`).format.font={name:'맑은 고딕',size:10.5,bold:true,color:'#000000'};
+for(const [r,h] of [[1,41.25],[2,29.25],[3,24],[4,29.25],[5,53.25],[6,48],[7,29.25],[8,27],[9,178.5],[10,112.5],[11,112.5],[12,112.5],[13,112.5]])s.getRange(`A${r}:E${r}`).format.rowHeight=h;
+s.getRange('A2:E7').format.verticalAlignment='center';s.getRange('A3:E6').format.wrapText=true;
+s.getRange('A8:E13').format.borders={preset:'all',style:'thin',color:'#000000'};
+s.getRange('A8:E13').format.font={name:'맑은 고딕',size:12,color:'#000000'};
+s.getRange('A8:E8').format.fill='#EDEDED';s.getRange('A9:A13').format.fill='#EDEDED';
+s.getRange('A8:E8').format.font={name:'맑은 고딕',size:12,bold:true,color:'#000000'};
+s.getRange('A9:A13').format.font={name:'맑은 고딕',size:12,bold:true,color:'#000000'};
+s.getRange('A8:E8').format.horizontalAlignment='center';s.getRange('A9:A13').format.horizontalAlignment='center';
+s.getRange('A8:E13').format.verticalAlignment='center';s.getRange('A8:E13').format.wrapText=true;
+s.getRange('A15:E17').format.font={name:'맑은 고딕',size:9,color:'#555555'};s.getRange('A15:E17').format.wrapText=true;
+wb.recalculate();await (await SpreadsheetFile.exportXlsx(wb)).save('output/2027_밀본코리아_FP연수_월별개요_양식수정.xlsx');
+try {const p=await wb.render({sheetName:'월별개요',range:'A1:E13',scale:0.9,format:'png'});await fs.writeFile('working/fp_month_original_style_preview.png',new Uint8Array(await p.arrayBuffer()));}catch(e){console.error('preview',e.message)}
+console.log('서식 적용 완료');
